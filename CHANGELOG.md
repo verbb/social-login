@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Provider and plugin settings can now only be managed by administrators in the control panel, and saving them requires `allowAdminChanges`.
+
+### Fixed
+- Fixed a high-severity authorization vulnerability.
+
 ## 1.0.26 - 2026-10-17
 
 ### Fixed

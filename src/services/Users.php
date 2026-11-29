@@ -53,7 +53,7 @@ class Users extends Component
 
                 return false;
             }
-        } else if ($settings->populateProfile && $settings->syncProfile) {
+        } elseif ($settings->populateProfile && $settings->syncProfile) {
             // Ensure we sync the User's profile on each login/register request. This ensures profile data is synced
             //  when using an edit profile URL from the SSO provider, for example.
 
@@ -73,7 +73,7 @@ class Users extends Component
             return false;
         }
 
-        // Are we resuming an already-logged in session (through the modal login)? Ensure that things match, 
+        // Are we resuming an already-logged in session (through the modal login)? Ensure that things match,
         // otherwise we risk auto-logging into another account that doesn't match the email.
         if ($loginName = Session::get('loginName')) {
             $resumingUser = Craft::$app->getUsers()->getUserByUsernameOrEmail($loginName);
@@ -302,6 +302,16 @@ class Users extends Component
         $matchUserSource = $provider->matchUserSource;
         $matchUserDestination = $provider->matchUserDestination;
 
+        // Only accept the options the provider settings offer, as the destination is called as a user query method.
+        $allowedSources = ArrayHelper::getColumn($provider->getUserProfileOptions(), 'value');
+        $allowedDestinations = ArrayHelper::getColumn($provider->getCraftUserFields(), 'handle');
+
+        if (!in_array($matchUserSource, $allowedSources, true) || !in_array($matchUserDestination, $allowedDestinations, true)) {
+            SocialLogin::error('Skipping user matching for “{provider}” because its match settings are invalid.', ['provider' => $provider->handle]);
+
+            return null;
+        }
+
         // Get the value from the profile
         $value = $userProfile->$matchUserSource;
 
@@ -313,7 +323,7 @@ class Users extends Component
         $matchUserDestination = str_replace('field:', '', $matchUserDestination);
 
         return User::find()->$matchUserDestination($value)->one();
-    }    
+    }
 
     private function _getFieldMappingValue(User $user, UserField $userField, mixed $providerValue): ?string
     {

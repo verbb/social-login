@@ -14,6 +14,20 @@ class SettingsController extends Controller
     // Public Methods
     // =========================================================================
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        $this->requireCpRequest();
+
+        // Locked environments may inspect plugin settings, but only writable environments may change them.
+        $this->requireAdmin($action->id !== 'index');
+
+        return true;
+    }
+
     public function actionIndex(): Response
     {
         $settings = SocialLogin::$plugin->getSettings();
