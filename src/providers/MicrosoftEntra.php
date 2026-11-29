@@ -57,16 +57,18 @@ class MicrosoftEntra extends OAuthProvider
         }
 
         // On a shared tenant, any organisation's administrators can set `mail` to any address. A sign-in name (UPN)
-        // must use a domain the user's tenant has verified, so only trust the email when it's also the sign-in name
-        // of a member, not a guest.
+        // must use a domain the user's own tenant has verified, and a domain can only be verified in one tenant.
+        // So only trust the email when it's on the same domain as the sign-in name of a member, not a guest.
         $email = $userProfile->email;
         $upn = $userProfile->upn;
 
-        if (!is_string($email) || !is_string($upn) || $upn === '' || stripos($upn, '#EXT#') !== false) {
+        if (!is_string($email) || !is_string($upn) || stripos($upn, '#EXT#') !== false) {
             return false;
         }
 
-        return strcasecmp($upn, $email) === 0;
+        $emailDomain = $this->_getDomain($email);
+
+        return $emailDomain !== null && $emailDomain === $this->_getDomain($upn);
     }
 
     public function getOAuthProviderConfig(): array
@@ -104,6 +106,18 @@ class MicrosoftEntra extends OAuthProvider
 
     // Private Methods
     // =========================================================================
+
+    private function _getDomain(string $address): ?string
+    {
+        $parts = explode('@', $address);
+
+        // Anything other than a single `@` with text on both sides isn't treated as an address.
+        if (count($parts) !== 2 || $parts[0] === '' || trim($parts[1]) === '') {
+            return null;
+        }
+
+        return strtolower(trim($parts[1]));
+    }
 
     private function _hasSpecificTenant(): bool
     {
