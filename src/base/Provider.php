@@ -13,6 +13,7 @@ use craft\helpers\StringHelper;
 use Exception;
 
 use verbb\auth\helpers\Provider as ProviderHelper;
+use verbb\auth\models\UserProfile;
 
 abstract class Provider extends SavableComponent implements ProviderInterface
 {
@@ -111,6 +112,20 @@ abstract class Provider extends SavableComponent implements ProviderInterface
     public function isConfigured(): bool
     {
         return false;
+    }
+
+    /**
+     * Whether a first sign-in can be linked to an existing Craft user by the provider's email. Returning users
+     * are recognised by their connection instead, so this only applies to accounts that haven't been linked yet.
+     */
+    public function canMatchEmail(UserProfile $userProfile): bool
+    {
+        // Older Auth releases can't report verification, so only an explicit refusal from the provider counts.
+        if (method_exists($userProfile, 'getEmailVerified') && $userProfile->getEmailVerified() === false) {
+            return false;
+        }
+
+        return true;
     }
 
     public function isConnected(): bool

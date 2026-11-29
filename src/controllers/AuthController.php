@@ -46,6 +46,18 @@ class AuthController extends Controller
                 return $this->redirect($this->request->getReferrer());
             }
 
+            $currentUser = Craft::$app->getUser()->getIdentity();
+
+            // Only enabled providers can be used, and anonymous visitors can only use providers that support login.
+            if (!$provider->enabled || (!$currentUser && !$provider::supportsLogin())) {
+                Session::setError('social-login', Craft::t('social-login', "Unable to find provider “{provider}”.", ['provider' => $providerHandle]));
+
+                return $this->redirect($this->request->getReferrer());
+            }
+
+            // Record who started this request, so the callback can't be completed by a different signed-in user.
+            Session::set('initiatingUserId', $currentUser?->id ?? 0);
+
             // Keep track of which provider instance is for, so we can fetch it in the callback
             Session::set('providerHandle', $providerHandle);
 
@@ -90,8 +102,22 @@ class AuthController extends Controller
             return $this->redirect($origin);
         }
 
-        if (!($provider = SocialLogin::$plugin->getProviders()->getProviderByHandle($providerHandle))) {
+        if (!($provider = SocialLogin::$plugin->getProviders()->getProviderByHandle($providerHandle)) || !$provider->enabled) {
             Session::setError('social-login', Craft::t('social-login', "Unable to find provider “{provider}”.", ['provider' => $providerHandle]));
+
+            return $this->redirect($origin);
+        }
+
+        // Session data restored from the cache comes from whoever started the request, so compare it with the
+        // user signed in to this browser. A callback with nobody signed in carries on as a regular login.
+        $currentUser = Craft::$app->getUser()->getIdentity();
+        $initiatingUserId = (int)Session::get('initiatingUserId');
+        Session::remove('initiatingUserId');
+
+        if ($currentUser && $initiatingUserId !== (int)$currentUser->id) {
+            SocialLogin::error('Refused a callback for “{provider}” that was started by a different user.', ['provider' => $providerHandle]);
+
+            Session::setError('social-login', Craft::t('social-login', 'An error occurred when logging in.'));
 
             return $this->redirect($origin);
         }

@@ -11,7 +11,9 @@ use verbb\sociallogin\models\UserField;
 use Craft;
 use craft\base\Component;
 use craft\elements\User;
+use craft\db\Query;
 use craft\helpers\ArrayHelper;
+use craft\helpers\Db;
 use craft\helpers\Json;
 
 use Throwable;
@@ -150,8 +152,9 @@ class Users extends Component
     {
         $settings = SocialLogin::$plugin->getSettings();
 
-        // Find an existing Craft user with the same email
-        $user = $this->_matchExistingUser($provider, $userProfile);
+        // Returning users are recognised by the provider account they signed in with before. Only a first sign-in
+        // falls back to matching an existing Craft user by email or the provider's match settings.
+        $user = $this->_getConnectedUser($provider, $userProfile) ?? $this->_matchExistingUser($provider, $userProfile);
 
         if ($user) {
             // Check if the User profile should be remapped
@@ -315,14 +318,62 @@ class Users extends Component
         // Get the value from the profile
         $value = $userProfile->$matchUserSource;
 
-        if (!$value) {
+        if (!is_scalar($value) || (string)$value === '') {
             return null;
         }
 
-        // Find a matching user
-        $matchUserDestination = str_replace('field:', '', $matchUserDestination);
+        $value = (string)$value;
 
-        return User::find()->$matchUserDestination($value)->one();
+        if ($matchUserSource === 'email' && !$provider->canMatchEmail($userProfile)) {
+            SocialLogin::log('Skipping email matching for “{provider}” because the provider could not confirm the email address.', ['provider' => $provider->handle]);
+
+            return null;
+        }
+
+        // Find a matching user. Escape the value so it's matched literally, not as query syntax.
+        $destinationHandle = str_replace('field:', '', $matchUserDestination);
+        $user = User::find()->$destinationHandle(Db::escapeParam($value))->one();
+
+        // Database collations can equate different email spellings.
+        if ($user && $matchUserSource === 'email' && $matchUserDestination === 'email' && strcasecmp($user->email, $value) !== 0) {
+            return null;
+        }
+
+        return $user;
+    }
+
+    private function _getConnectedUser(Provider $provider, UserProfile $userProfile): ?User
+    {
+        $identifier = $userProfile->id;
+
+        if (!is_scalar($identifier) || (string)$identifier === '') {
+            return null;
+        }
+
+        $identifier = (string)$identifier;
+
+        // Compare identifiers exactly here, as the database collation may ignore case.
+        $connections = (new Query())
+            ->select(['userId', 'identifier'])
+            ->from('{{%social_login_connections}}')
+            ->where(['providerHandle' => $provider->handle, 'identifier' => $identifier])
+            ->all();
+
+        $userIds = [];
+
+        foreach ($connections as $connection) {
+            if ((string)$connection['identifier'] === $identifier) {
+                $userIds[(int)$connection['userId']] = true;
+            }
+        }
+
+        // Identities linked to more than one user are left to the regular matching rules.
+        if (count($userIds) !== 1) {
+            return null;
+        }
+
+        // Include every status so a suspended or pending user is refused, rather than matched to another account.
+        return User::find()->id(array_key_first($userIds))->status(null)->one();
     }
 
     private function _getFieldMappingValue(User $user, UserField $userField, mixed $providerValue): ?string

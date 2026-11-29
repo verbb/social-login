@@ -3,9 +3,15 @@
 ## Unreleased
 
 ### Changed
+- Returning users are now recognised by the provider account they signed in with before, ahead of matching by email.
+- Hardened matching a first sign-in to an existing account by email. The email must match exactly, and isn’t used when the provider reports it as unverified.
+- Microsoft Entra on a shared tenant (such as `common`) now only matches a first sign-in to an existing account by email when the email is also the user’s sign-in name.
+- Disabled providers can no longer be used to sign in or connect.
+- A sign-in or connection is now refused if it finishes while a different user is signed in to the browser.
 - Provider and plugin settings can now only be managed by administrators in the control panel, and saving them requires `allowAdminChanges`.
 
 ### Fixed
+- Fixed a high-severity account-linking vulnerability.
 - Fixed a high-severity authorization vulnerability.
 
 ## 1.0.26 - 2026-10-17

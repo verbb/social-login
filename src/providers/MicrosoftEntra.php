@@ -6,6 +6,7 @@ use verbb\sociallogin\base\OAuthProvider;
 use Craft;
 use craft\helpers\App;
 
+use verbb\auth\models\UserProfile;
 use verbb\auth\providers\MicrosoftEntra as MicrosoftEntraProvider;
 
 class MicrosoftEntra extends OAuthProvider
@@ -44,6 +45,30 @@ class MicrosoftEntra extends OAuthProvider
         return App::parseEnv($this->tenant);
     }
 
+    public function canMatchEmail(UserProfile $userProfile): bool
+    {
+        if (!parent::canMatchEmail($userProfile)) {
+            return false;
+        }
+
+        // A specific tenant is the site's own directory, so its administrators' email values are trusted as before.
+        if ($this->_hasSpecificTenant()) {
+            return true;
+        }
+
+        // On a shared tenant, any organisation's administrators can set `mail` to any address. A sign-in name (UPN)
+        // must use a domain the user's tenant has verified, so only trust the email when it's also the sign-in name
+        // of a member, not a guest.
+        $email = $userProfile->email;
+        $upn = $userProfile->upn;
+
+        if (!is_string($email) || !is_string($upn) || $upn === '' || stripos($upn, '#EXT#') !== false) {
+            return false;
+        }
+
+        return strcasecmp($upn, $email) === 0;
+    }
+
     public function getOAuthProviderConfig(): array
     {
         $config = parent::getOAuthProviderConfig();
@@ -59,7 +84,7 @@ class MicrosoftEntra extends OAuthProvider
         $options['scope'] = [
             'User.Read',
         ];
-        
+
         return $options;
     }
 
@@ -74,6 +99,19 @@ class MicrosoftEntra extends OAuthProvider
             'mobilePhone',
             'businessPhone',
         ];
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _hasSpecificTenant(): bool
+    {
+        $tenant = strtolower(trim((string)$this->getTenant()));
+
+        // These authorities accept accounts from any organisation or personal accounts, including the consumer
+        // directory's own tenant ID.
+        return !in_array($tenant, ['', 'common', 'organizations', 'consumers', '9188040d-6c67-4c5b-b112-36a304b66dad'], true);
     }
 
 }
