@@ -5,7 +5,8 @@
 ### Changed
 - Returning users are now recognised by the provider account they signed in with before, ahead of matching by email.
 - Hardened matching a first sign-in to an existing account by email. The email must match exactly, and isn’t used when the provider reports it as unverified.
-- Microsoft Entra on a shared tenant (such as `common`) now only matches a first sign-in to an existing account by email when the email is also the user’s sign-in name.
+- Microsoft Entra on a shared tenant (such as `common`) now only matches a first sign-in to an existing account by email when the email is also the user’s sign-in name. To keep matching by email, set the provider’s Tenant to your organisation’s directory (tenant) ID.
+- Sign in with Apple, and sign-ins whose callback URL is on a different domain from where they started, now rely on a Verbb Auth cookie. If a proxy, CDN or cache in front of Craft filters cookies, let cookies starting with `verbb_auth_oauth_` through on the callback URL (such as `/social-login/auth/callback`) and don’t strip `Set-Cookie` from its responses, otherwise these sign-ins fail with “Invalid callback state” in the log. See the Verbb Auth release notes for details.
 - Disabled providers can no longer be used to sign in or connect.
 - A sign-in or connection is now refused if it finishes while a different user is signed in to the browser.
 - Provider and plugin settings can now only be managed by administrators in the control panel, and saving them requires `allowAdminChanges`.
