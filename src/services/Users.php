@@ -305,16 +305,6 @@ class Users extends Component
         $matchUserSource = $provider->matchUserSource;
         $matchUserDestination = $provider->matchUserDestination;
 
-        // Only accept the options the provider settings offer, as the destination is called as a user query method.
-        $allowedSources = ArrayHelper::getColumn($provider->getUserProfileOptions(), 'value');
-        $allowedDestinations = ArrayHelper::getColumn($provider->getCraftUserFields(), 'handle');
-
-        if (!in_array($matchUserSource, $allowedSources, true) || !in_array($matchUserDestination, $allowedDestinations, true)) {
-            SocialLogin::error('Skipping user matching for “{provider}” because its match settings are invalid.', ['provider' => $provider->handle]);
-
-            return null;
-        }
-
         // Get the value from the profile
         $value = $userProfile->$matchUserSource;
 
