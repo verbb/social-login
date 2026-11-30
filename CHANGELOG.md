@@ -10,7 +10,7 @@
 - Provider and plugin settings can now only be managed by administrators in the control panel, and saving them requires `allowAdminChanges`.
 
 ### Fixed
-- Fixed a high-severity account-linking vulnerability.
+- Fixed a high-severity account-linking vulnerability. ([GHSA-6539-wv2w-6mhx](https://github.com/verbb/social-login/security/advisories/GHSA-6539-wv2w-6mhx))
 - Fixed a high-severity authorization vulnerability.
 
 ## 1.0.26 - 2026-10-17
