@@ -53,7 +53,7 @@
 - Updated Craft API usage to avoid deprecated calls.
 
 ### Fixed
-- Fixed a medium-severity authentication vulnerability.
+- Fixed a medium-severity authentication vulnerability. ([GHSA-6539-wv2w-6mhx](https://github.com/verbb/social-login/security/advisories/GHSA-6539-wv2w-6mhx))
 
 ## 2.0.25 - 2026-10-08
 
