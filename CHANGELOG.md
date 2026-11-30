@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.27 - 2026-11-30
 
 ### Changed
 - Returning users are now recognised by the provider account they signed in with before, ahead of matching by email.
