@@ -40,5 +40,8 @@
         "handle": "social-login",
         "changelogUrl": "https://raw.githubusercontent.com/verbb/social-login/craft-5/CHANGELOG.md",
         "class": "verbb\\sociallogin\\SocialLogin"
+    },
+    "config": {
+        "sort-packages": true
     }
 }
