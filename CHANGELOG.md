@@ -5,6 +5,9 @@
 ### Changed
 - The Facebook provider now uses Meta’s Graph API v26.0, as Meta no longer supports v3.3. Set `config.graphApiVersion` for the provider to use a different version.
 
+### Fixed
+- Fixed the Instagram provider being unable to connect, as Meta retired the Instagram Basic Display API. It now uses Instagram API with Instagram Login (through Auth), which needs an Instagram professional account. Add the **Instagram** product to your Meta app, enter its Instagram app ID and secret, and have users connect again, as described in the [Instagram docs](https://verbb.io/craft-plugins/social-login/docs/v2/providers/instagram).
+
 ## 2.1.0 - 2026-11-29
 
 ### Added
