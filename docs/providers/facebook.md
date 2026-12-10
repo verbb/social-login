@@ -51,3 +51,19 @@ return [
     ]
 ];
 ```
+
+
+## API Version
+Social Login uses Meta's Graph API v26.0. Meta supports each Graph API version for about two years. If Meta retires it before you can update Social Login, you can set a newer version in your [configuration](docs:get-started/configuration).
+
+```php
+return [
+    'providers' => [
+        'facebook' => [
+            'config' => [
+                'graphApiVersion' => 'v27.0',
+            ],
+        ],
+    ],
+];
+```
