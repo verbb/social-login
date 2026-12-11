@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.1 - 2026-12-11
 
 ### Changed
 - The Facebook provider now uses Meta’s Graph API v26.0, as Meta no longer supports v3.3. Set `config.graphApiVersion` for the provider to use a different version.
