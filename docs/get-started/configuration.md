@@ -37,7 +37,7 @@ Whether to enable social login for the control panel.
 
 **Type:** `bool` · **Default:** `false`
 
-Whether to show social login in Craft’s elevated-session “Confirm your identity” modal. Disabled by default because SSO cannot satisfy password elevation and may discard unsaved CP changes when redirecting to a provider. Enable it only if people need to confirm their identity through a provider rather than their password.
+Whether to show social login in the “Confirm your identity” modal, which Craft opens before sensitive changes such as setting a new password. Signing in with a provider account that’s connected to the same user confirms their identity. It’s disabled by default because going to the provider leaves the page, so unsaved changes are lost and the change has to be started again. Enable it if people need to confirm their identity through a provider instead of their password or a passkey.
 :::
 
 ::: reference
