@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a user’s full name not updating when a provider syncs their first and last names, or their first and last names not updating when it syncs their full name. ([#32](https://github.com/verbb/social-login/issues/32))
+
 ## 2.1.1 - 2026-12-11
 
 ### Changed

@@ -357,6 +357,7 @@ class Users extends Component
     private function _syncUserProfile(Provider $provider, User $user, UserProfile $userProfile): User
     {
         $userFields = $provider->getCraftUserFields();
+        $syncedAttributes = [];
 
         foreach (array_filter($provider->fieldMapping) as $attribute => $profile) {
             $value = null;
@@ -381,6 +382,7 @@ class Users extends Component
                     $user->setFieldValue($attribute, $value);
                 } else {
                     $user->$attribute = $value;
+                    $syncedAttributes[] = $attribute;
                 }
             } catch (Throwable $e) {
                 SocialLogin::error('Error mapping field “{field}:{profile}” for “{provider}”: {exception} {file}:{line}', [
@@ -392,6 +394,16 @@ class Users extends Component
                     'line' => $e->getLine(),
                 ]);
             }
+        }
+
+        // Craft only works out the names that aren't set, so clear any the provider didn't give us
+        $syncedFullName = in_array('fullName', $syncedAttributes, true);
+        $syncedNames = array_intersect(['firstName', 'lastName'], $syncedAttributes);
+
+        if ($syncedNames && !$syncedFullName) {
+            $user->fullName = null;
+        } elseif ($syncedFullName && !$syncedNames) {
+            $user->firstName = $user->lastName = null;
         }
 
         return $user;
