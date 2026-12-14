@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- People who are required to reset their password now have to do that before they can sign in with a provider or connect one.
+
+### Fixed
+- Fixed a low-severity vulnerability.
+
 ## 1.0.27 - 2026-11-30
 
 ### Changed

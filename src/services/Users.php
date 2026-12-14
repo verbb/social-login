@@ -12,6 +12,7 @@ use Craft;
 use craft\base\Component;
 use craft\elements\User;
 use craft\db\Query;
+use craft\db\Table;
 use craft\helpers\ArrayHelper;
 use craft\helpers\Db;
 use craft\helpers\Json;
@@ -44,9 +45,6 @@ class Users extends Component
         // With the user authenticated, login or register
         $user = Craft::$app->getUser()->getIdentity();
 
-        // Fetch plugin settings
-        $settings = SocialLogin::$plugin->getSettings();
-
         if (!$user) {
             $user = $this->_getOrCreateUser($provider, $userProfile);
 
@@ -55,7 +53,7 @@ class Users extends Component
 
                 return false;
             }
-        } elseif ($settings->populateProfile && $settings->syncProfile) {
+        } elseif ($this->_canSyncProfile($user)) {
             // Ensure we sync the User's profile on each login/register request. This ensures profile data is synced
             //  when using an edit profile URL from the SSO provider, for example.
 
@@ -64,12 +62,15 @@ class Users extends Component
         }
 
         // Check if the user is in a state that cannot login
-        if ($user && ($user->suspended || !$user->active || $user->locked)) {
-            SocialLogin::error('User “{email}” is not allowed to login. isSuspended: {suspended}, isActive: {active}, isLocked: {locked}', [
+        $passwordResetRequired = $this->_isPasswordResetRequired($user);
+
+        if ($user->suspended || !$user->active || $user->locked || $passwordResetRequired) {
+            SocialLogin::error('User “{email}” is not allowed to login. isSuspended: {suspended}, isActive: {active}, isLocked: {locked}, isPasswordResetRequired: {passwordResetRequired}', [
                 'email' => $user->email,
                 'suspended' => $user->suspended,
                 'active' => $user->active,
                 'locked' => $user->locked,
+                'passwordResetRequired' => $passwordResetRequired,
             ]);
 
             return false;
@@ -158,7 +159,7 @@ class Users extends Component
 
         if ($user) {
             // Check if the User profile should be remapped
-            if ($settings->populateProfile && $settings->syncProfile) {
+            if ($this->_canSyncProfile($user)) {
                 $user = $this->_syncUserProfile($provider, $user, $userProfile);
                 Craft::$app->getElements()->saveElement($user);
             }
@@ -253,6 +254,23 @@ class Users extends Component
         }
 
         return $user;
+    }
+
+    private function _canSyncProfile(User $user): bool
+    {
+        $settings = SocialLogin::$plugin->getSettings();
+
+        // Saving a user clears a required password reset, so leave them alone until they've done it.
+        return $settings->populateProfile && $settings->syncProfile && !$this->_isPasswordResetRequired($user);
+    }
+
+    private function _isPasswordResetRequired(User $user): bool
+    {
+        // Craft's user queries don't select this column, so the property is always false on a loaded user.
+        return (new Query())
+            ->from(Table::USERS)
+            ->where(['id' => $user->id, 'passwordResetRequired' => true])
+            ->exists();
     }
 
     private function _syncUserProfile(Provider $provider, User $user, UserProfile $userProfile): User
