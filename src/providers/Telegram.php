@@ -28,6 +28,7 @@ class Telegram extends OAuthProvider
     public function getUserProfileFields(): array
     {
         return [
+            'name',
             'first_name',
             'last_name',
             'username',

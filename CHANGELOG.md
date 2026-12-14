@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed the Trello provider being unable to connect. It now uses Trello’s OAuth 2 (through Auth), so create a new Trello app with an OAuth 2.0 client, replace the client ID and secret, and have users connect again, as described in the [Trello docs](https://verbb.io/craft-plugins/social-login/docs/v2/providers/all-providers#trello).
+- Fixed the Telegram provider being unable to connect. It now uses Telegram’s OpenID Connect login (through Auth), so add your URLs to your bot’s **Login Widget** settings in BotFather, and replace the client ID and secret with the ones shown there, as described in the [Telegram docs](https://verbb.io/craft-plugins/social-login/docs/v2/providers/all-providers#telegram).
 - Fixed a user’s full name not updating when a provider syncs their first and last names, or their first and last names not updating when it syncs their full name. ([#32](https://github.com/verbb/social-login/issues/32))
 
 ## 2.1.1 - 2026-12-11

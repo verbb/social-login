@@ -764,11 +764,14 @@ Follow the below steps to connect to the Stripe API.
 Follow the below steps to connect to the Telegram API.
 
 ### Connect to the Telegram API
-1. You'll be creating a <a href="https://core.telegram.org/bots" target="_blank">Telegram Bot</a> in order to allow users to login.
-1. Ensure you have a Telegram account, and the appropriate app for your device.
-1. Message `@BotFather` on Telegram to register your bot and receive its authentication token.
-1. Copy the **Access Token** from your chat and paste in the **Client ID** and **Client Secret** fields in Social Login.
-1. Continue to message `@BotFather`, with `/setdomain`. Select your bot and enter your full domain name. e.g. `https://my-site.test`
+1. You'll be using a <a href="https://core.telegram.org/bots" target="_blank">Telegram bot</a> to allow users to login. If you don't have one, message `@BotFather` on Telegram with `/newbot` and follow the prompts.
+1. Open the <a href="https://t.me/botfather?startapp" target="_blank">BotFather mini app</a>, select your bot, then select **Login Widget**.
+1. Under **Allowed URLs**, add your site's address, such as `https://my-site.test`.
+1. Add another URL with the value from the **Redirect URI** field in Social Login.
+1. Copy the **Client ID** from BotFather and paste in the **Client ID** field in Social Login.
+1. Copy the **Client Secret** from BotFather and paste in the **Client Secret** field in Social Login. Use the secret shown here rather than your bot's access token.
+
+Telegram doesn't share email addresses, so Social Login can't register a new user from it. Someone with an existing account can connect Telegram to it first, then use Telegram to login.
 
 
 ## TikTok
