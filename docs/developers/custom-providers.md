@@ -98,6 +98,8 @@ namespace modules\sitemodule;
 use Craft;
 use verbb\sociallogin\base\OAuthProvider;
 
+use verbb\auth\models\Token;
+use verbb\auth\models\UserProfile;
 use verbb\auth\providers\Generic as GenericProvider;
 
 class Example1 extends OAuthProvider
@@ -133,8 +135,17 @@ class Example1 extends OAuthProvider
         $config['urlResourceOwnerDetails'] = 'https://accounts.zoho.com/oauth/user/info';
         $config['scopes'] = ['aaaserver.profile.READ'];
         $config['scopeSeparator'] = ' ';
+        $config['responseResourceOwnerId'] = 'ZUID';
 
         return $config;
+    }
+
+    public function getUserProfile(Token $token): UserProfile
+    {
+        $profile = parent::getUserProfile($token);
+        $profile->data['email'] = $profile->data['response']['Email'] ?? null;
+
+        return $profile;
     }
 
     public function getPrimaryColor(): ?string
@@ -159,6 +170,8 @@ class Example1 extends OAuthProvider
 `getOAuthProviderClass()` returns `verbb\auth\providers\Generic`, which tells Social Login which [Auth](https://github.com/verbb/auth) provider to use. `getOAuthProviderConfig()` then supplies the settings that provider is created with.
 
 These settings follow the [league/oauth2-client](https://github.com/thephpleague/oauth2-client) configuration. The example uses the endpoints for [Zoho](https://www.zoho.com/en-au/crm/).
+
+Social Login needs an `id` and `email` from each profile. `Generic` reads the ID from a field called `id`, so set `responseResourceOwnerId` when your service uses another name. Zoho calls it `ZUID`. Zoho also returns the email address as `Email`, so `getUserProfile()` copies it to `email`. You can leave that method out when your service already returns `email`.
 
 ## Use Your Own Auth Provider
 When you need more control over the authorisation flow than the `Generic` provider gives you, such as special handling of access tokens, create your own [Auth](https://github.com/verbb/auth) provider class instead.
@@ -224,6 +237,8 @@ namespace modules\sitemodule\auth;
 
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
+use League\OAuth2\Client\Provider\GenericResourceOwner;
+use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 use League\OAuth2\Client\Token\AccessToken;
 use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\RequestInterface;
@@ -287,21 +302,25 @@ class Example2 extends AbstractProvider
     {
         if (isset($data['error'])) {
             throw new IdentityProviderException(
-                ($data['error']['message'] ?? $response->getReasonPhrase()),
+                (is_string($data['error']) ? $data['error'] : $response->getReasonPhrase()),
                 $response->getStatusCode(),
                 $response
             );
         }
     }
 
-    protected function createResourceOwner(array $response, AccessToken $token)
+    protected function createResourceOwner(array $response, AccessToken $token): ResourceOwnerInterface
     {
-        return null;
+        $response['email'] = $response['Email'] ?? null;
+
+        return new GenericResourceOwner($response, 'ZUID');
     }
 }
 ```
 
 An [Auth](https://github.com/verbb/auth) provider is a [league/oauth2-client](https://github.com/thephpleague/oauth2-client) provider that also uses `verbb\auth\base\ProviderTrait`, so anything that library supports works here. The example again uses the [Zoho](https://www.zoho.com/en-au/crm/) endpoints.
+
+`createResourceOwner()` must return the person’s profile, which Social Login reads the `id` and `email` from. Here, League’s `GenericResourceOwner` takes the ID from `ZUID`, and the email address is copied to `email`.
 
 ## Add Settings
 Add a public property for each extra setting your provider needs, and include it in validation, `isConfigured()` and the OAuth configuration as required. The built-in Apple provider works this way, because Apple needs more settings than a typical OAuth 2 request. This is a partial class showing the members to add.
@@ -409,6 +428,14 @@ Returns the provider’s brand colour as a hex value, or `null` for none.
 **Returns:** `string|null`
 
 Returns the HTML for the provider’s settings in the control panel. The default renders `social-login/providers/[handle]`, so a custom provider renders its own template.
+:::
+
+::: reference
+### `getUserProfile(Token $token)`
+
+**Returns:** `UserProfile`
+
+Returns the profile of the person signing in, using their token. Override it when the service returns the email address under another name.
 :::
 
 ::: reference
