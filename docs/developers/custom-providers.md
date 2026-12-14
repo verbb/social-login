@@ -42,6 +42,14 @@ class Example extends OAuthProvider
     // Public Methods
     // =========================================================================
 
+    public function getOAuthProviderConfig(): array
+    {
+        $config = parent::getOAuthProviderConfig();
+        $config['graphApiVersion'] = 'v26.0';
+
+        return $config;
+    }
+
     public function getPrimaryColor(): ?string
     {
         return '#000000';
@@ -60,6 +68,8 @@ class Example extends OAuthProvider
     }
 }
 ```
+
+Some Auth providers need their own configuration, which `getOAuthProviderConfig()` supplies. The Facebook provider needs `graphApiVersion`, the version of Meta’s Graph API to use.
 
 `getSettingsHtml()` renders the provider’s settings from a template in your module, so register a control panel template root for `sitemodule` in your module. Craft’s [template root documentation](https://craftcms.com/docs/5.x/extend/template-roots.html) explains how.
 
