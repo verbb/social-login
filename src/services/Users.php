@@ -10,6 +10,8 @@ use verbb\sociallogin\models\UserField;
 
 use Craft;
 use craft\base\Component;
+use craft\db\Query;
+use craft\db\Table;
 use craft\elements\User;
 use craft\enums\CmsEdition;
 use craft\helpers\ArrayHelper;
@@ -489,7 +491,16 @@ class Users extends Component
 
     private function _canLogin(User $user): bool
     {
-        return $user->getStatus() === User::STATUS_ACTIVE && !$user->locked && !$user->passwordResetRequired;
+        return $user->getStatus() === User::STATUS_ACTIVE && !$user->locked && !$this->_isPasswordResetRequired($user);
+    }
+
+    private function _isPasswordResetRequired(User $user): bool
+    {
+        // Craft's user queries don't select this column, so the property is always false on a loaded user.
+        return (new Query())
+            ->from(Table::USERS)
+            ->where(['id' => $user->id, 'passwordResetRequired' => true])
+            ->exists();
     }
 
     private function _logBlockedUser(User $user): void
@@ -498,7 +509,7 @@ class Users extends Component
             'email' => $user->email,
             'status' => $user->getStatus(),
             'locked' => $user->locked,
-            'passwordResetRequired' => $user->passwordResetRequired,
+            'passwordResetRequired' => $this->_isPasswordResetRequired($user),
         ]);
     }
 

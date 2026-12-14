@@ -181,16 +181,17 @@ try {
     }
 
     // Account restrictions must never be mistaken for a deleted owner and bypassed by registration.
-    foreach (['pending', 'inactive', 'suspended', 'locked'] as $state) {
+    foreach (['pending', 'inactive', 'suspended', 'locked', 'password-reset'] as $state) {
         $provider = deletedUserProfile("restricted-$state-$suffix", "restricted-$state-$suffix@example.test", true);
         deletedUserCheck("create connected $state fixture", $plugin->getUsers()->loginOrRegisterUser($provider, deletedUserToken()));
         $userId = $app->getUser()->loggedInUserId;
         $app->getDb()->createCommand()->update('{{%users}}', [
-            'active' => in_array($state, ['suspended', 'locked']),
+            'active' => in_array($state, ['suspended', 'locked', 'password-reset']),
             'pending' => $state === 'pending',
             'suspended' => $state === 'suspended',
             'locked' => $state === 'locked',
             'lockoutDate' => $state === 'locked' ? gmdate('Y-m-d H:i:s') : null,
+            'passwordResetRequired' => $state === 'password-reset',
         ], ['id' => $userId])->execute();
         $before = deletedUserCounts();
         $connectionsBefore = (new Query())->from('{{%social_login_connections}}')->orderBy('id')->all();
@@ -200,6 +201,23 @@ try {
         deletedUserCheck("$state owner cannot log in or register a replacement", !$plugin->getUsers()->loginOrRegisterUser($provider, deletedUserToken()) && $app->getUser()->loggedInUserId === null && deletedUserCounts() === $before);
         deletedUserCheck("$state owner is only told about activation when it applies", str_contains((string)Session::getError('social-login'), 'activated') === in_array($state, ['pending', 'inactive'], true));
         deletedUserCheck("$state owner keeps its connection and token", (new Query())->from('{{%social_login_connections}}')->orderBy('id')->all() === $connectionsBefore && (new Query())->from('{{%auth_oauth_tokens}}')->orderBy('id')->all() === $tokensBefore);
+
+        if ($state === 'password-reset') {
+            $blockedLog = array_filter(Craft::getLogger()->messages, fn(array $message) => is_string($message[0]) && str_contains($message[0], "restricted-$state-$suffix@example.test") && str_contains($message[0], 'passwordResetRequired: 1'));
+            deletedUserCheck('the log names the required password reset', count($blockedLog) === 1);
+
+            // Craft's forgotten password flow is how they regain access, including when they've never had a password.
+            $users = $app->getUsers();
+            $resetUser = $users->getUserByUsernameOrEmail("restricted-$state-$suffix@example.test");
+            deletedUserCheck('an owner without a password can ask Craft for a reset link', $resetUser->getIsCredentialed() && !$resetUser->getHasPassword());
+            parse_str((string)parse_url($users->getPasswordResetUrl($resetUser), PHP_URL_QUERY), $resetParams);
+            deletedUserCheck('requesting a reset link does not lift the restriction', !$plugin->getUsers()->loginOrRegisterUser($provider, deletedUserToken()));
+            deletedUserCheck('the reset link is valid', $users->isVerificationCodeValidForUser($resetUser, $resetParams['code']));
+            $resetUser->newPassword = bin2hex(random_bytes(8));
+            $resetUser->setScenario(User::SCENARIO_PASSWORD);
+            deletedUserCheck('the owner can set a new password', $app->getElements()->saveElement($resetUser));
+            deletedUserCheck('signing in works again once the password is reset', $plugin->getUsers()->loginOrRegisterUser($provider, deletedUserToken()) && $app->getUser()->loggedInUserId === $userId);
+        }
     }
 } finally {
     $transaction->rollBack();
