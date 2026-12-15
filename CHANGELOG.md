@@ -4,6 +4,8 @@
 
 ### Changed
 - People who are required to reset their password now have to do that before they can sign in with a provider or connect one.
+- Updating now adds Auth’s new index to its token table, so finding a connected account’s token stays fast on sites with many stored tokens.
+- Update the minimum Auth requirement to `2.1.1`.
 
 ### Fixed
 - Fixed a low-severity vulnerability.
