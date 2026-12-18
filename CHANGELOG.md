@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.2 - 2026-12-19
 
 ### Changed
 - People who are required to reset their password now have to do that before they can sign in with a provider or connect one.
