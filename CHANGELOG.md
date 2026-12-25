@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a user and photo being left behind when a `beforeRegister` listener stops a registration, or the registration fails, with a photo field mapped.
+
 ## 2.1.2 - 2026-12-19
 
 ### Changed

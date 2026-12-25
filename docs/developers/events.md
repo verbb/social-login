@@ -59,7 +59,7 @@ Event::on(Users::class, Users::EVENT_AFTER_LOGIN, function(UserEvent $event) {
 ### The `beforeRegister` Event
 The event that is triggered before a user is registered.
 
-`$event->user` is the new, unsaved user, populated from the provider profile and your field mapping. Change its properties to adjust what’s saved, or set `$event->isValid` to `false` to stop the registration, in which case no user is created and the login fails.
+`$event->user` is the new, unsaved user, populated from the provider profile and your field mapping. Change its properties to adjust what’s saved, or set `$event->isValid` to `false` to stop the registration, in which case no user is created and the login fails. A mapped photo is downloaded once the user has been saved, unless a listener has already set `$event->user->photoId`.
 
 ```php
 use verbb\sociallogin\events\UserEvent;

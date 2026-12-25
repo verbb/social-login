@@ -307,6 +307,11 @@ class Users extends Component
             return null;
         }
 
+        // A photo set by a `beforeRegister` listener takes precedence over the mapped one
+        if ($settings->populateProfile && !$user->photoId) {
+            $this->_syncUserProfile($provider, $user, $userProfile, true);
+        }
+
         // Forced activation is the site's policy for new accounts when a provider doesn't report email verification,
         // but it must not override a provider stating that the email is unverified.
         if ($settings->forceActivate && $userProfile->getEmailVerified() !== false) {
@@ -356,12 +361,17 @@ class Users extends Component
         return $user;
     }
 
-    private function _syncUserProfile(Provider $provider, User $user, UserProfile $userProfile): User
+    private function _syncUserProfile(Provider $provider, User $user, UserProfile $userProfile, bool $photoOnly = false): User
     {
         $userFields = $provider->getCraftUserFields();
         $syncedAttributes = [];
 
         foreach (array_filter($provider->fieldMapping) as $attribute => $profile) {
+            // Craft saves the user along with their photo, so a new user's photo has to wait until they've been registered
+            if ($attribute === 'photo' ? !$user->id : $photoOnly) {
+                continue;
+            }
+
             $value = null;
 
             try {
