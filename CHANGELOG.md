@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed a user and photo being left behind when a `beforeRegister` listener stops a registration, or the registration fails, with a photo field mapped.
+- Fixed the StackExchange provider being unable to connect. It also needs your app’s key, which you can set with `config.key` for the provider in `config/social-login.php`.
 
 ## 2.1.2 - 2026-12-19
 
