@@ -36,7 +36,7 @@ After connecting or disconnecting, the user returns to this page with a notice s
 
 ## Connecting and Disconnecting Providers
 
-`craft.socialLogin.getConnectUrl(handle, options)` returns the URL that connects the given provider to the signed-in user's account, or `null` when the provider doesn't exist or is disabled. `handle` is required. The user must be signed in when they follow the link, otherwise they're returned with an error.
+`craft.socialLogin.getConnectUrl(handle, options)` returns the URL that connects the given provider to the signed-in user's account, or `null` when the provider doesn't exist or is disabled. `handle` is required. The user must be signed in when they follow the link. A guest gets a 403 error page, so only show the link to signed-in users.
 
 `options` is an optional hash added to the URL as query parameters. After connecting, the user returns to the page they started from. To send them somewhere else, pass a `redirect` value hashed with Craft's `hash` filter.
 
@@ -64,6 +64,6 @@ Disconnecting removes the link between the provider and the signed-in user's acc
 
 `craft.socialLogin.getError()` returns the error message from the last login, connect or disconnect attempt, or `null` if there isn't one. It takes no arguments. Messages are flash messages, so each is shown once, on the page the user returns to.
 
-`craft.socialLogin.getNotice()` returns the notice from the last successful connect or disconnect, such as "Google connected.", or `null` if there isn't one. It takes no arguments. Social Login reports its successful outcomes as notices.
+`craft.socialLogin.getNotice()` returns the notice from the last successful login, connect or disconnect, such as "Google connected.", or `null` if there isn't one. It takes no arguments. Logging in with a provider sets the same "connected" notice as connecting one. Social Login reports its successful outcomes as notices.
 
 `craft.socialLogin.getSuccess()` returns a success message stored for Social Login, or `null` if there isn't one. It takes no arguments. Social Login itself sets notices and errors rather than success messages, so this is usually empty unless your own code sets one.

@@ -24,6 +24,7 @@ Social Login integrates with the following providers:
 - [Facebook](https://facebook.com)
 - [Fitbit](https://fitbit.com)
 - [Foursquare](https://foursquare.com)
+- [FreeAgent](https://www.freeagent.com)
 - [GitHub](https://github.com)
 - [GitLab](https://gitlab.com)
 - [Google](https://google.com)
@@ -31,6 +32,7 @@ Social Login integrates with the following providers:
 - [Harvest](https://getharest.com)
 - [Heroku](https://heroku.com)
 - [HubSpot](https://hubspot.com)
+- [IdentityServer4](https://identityserver4.readthedocs.io)
 - [Imgur](https://imgur.com)
 - [Instagram](https://instagram.com)
 - [Jira](https://jira.com)
@@ -41,6 +43,7 @@ Social Login integrates with the following providers:
 - [Mastodon](https://mastodon.social)
 - [Meetup](https://meetup.com)
 - [Microsoft](https://microsoft.com)
+- [Microsoft Entra](docs:providers/microsoft)
 - [Myob](https://myob.com)
 - [Neon CRM](https://neoncrm.com)
 - [PayPal](https://paypal.com)
@@ -171,6 +174,8 @@ Follow the below steps to connect to the Auth0 API.
 1. In the **Applications URI's** field, enter the value from the **Redirect URI** field in Social Login.
 1. Copy the **Client ID** from Auth0 and paste in the **Client ID** field in Social Login.
 1. Copy the **Client Secret** from Auth0 and paste in the **Client Secret** field in Social Login.
+1. Enter the **Region** and **Account** from your Auth0 domain in Social Login. For `my-company.eu.auth0.com`, the region is `eu` and the account is `my-company`. For `my-company.auth0.com`, the region is `us`.
+    - If you use your own domain, or a domain that doesn't match either of these, also enter it in the **Custom Domain** field, without `https://`.
 1. Navigate to the **Users** tab in the user management from the left panel.
 1. Click the  **Create User** button.
 1. Enter all required details and click the **Create** button.
@@ -332,6 +337,7 @@ Follow the below steps to connect to the Etsy API.
 1. Go to <a href="https://www.etsy.com/developers/register" target="_blank">Etsy</a> and login to your account.
 1. Click the **Create a new app** in the sidebar.
 1. Fill in the form details.
+1. In your app's settings, add the value from the **Redirect URI** field in Social Login as an allowed redirect or callback URL.
 1. Copy the **Keystring** from Etsy and paste in the **Client ID** field in Social Login.
 1. Copy the **Shared Secret** from Etsy and paste in the **Client Secret** field in Social Login.
 
@@ -347,7 +353,7 @@ Follow the below steps to connect to the Eventbrite API.
 1. In the **OAuth Redirect URI** field, enter the value from the **Redirect URI** field in Social Login.
 1. Once created, click the **Show API key, client secret and tokens** button.
 1. Copy the **API Key** from Eventbrite and paste in the **Client ID** field in Social Login.
-1. Copy the **Private Token** from Eventbrite and paste in the **Client Secret** field in Social Login.
+1. Copy the **Client Secret** from Eventbrite and paste in the **Client Secret** field in Social Login.
 
 
 ## Fitbit
@@ -514,6 +520,19 @@ Follow the below steps to connect to the Mastodon API.
 1. Click the **Submit** button.
 1. Copy the **Client Key** from Mastodon and paste in the **Client ID** field in Social Login.
 1. Copy the **Client Secret** from Mastodon and paste in the **Client Secret** field in Social Login.
+1. Add the address of the Mastodon server your app is on to `config/social-login.php`. Mastodon can't connect without it.
+
+```php
+return [
+    'providers' => [
+        'mastodon' => [
+            'config' => [
+                'instance' => 'https://mastodon.social',
+            ],
+        ],
+    ],
+];
+```
 
 
 ## Meetup
@@ -571,8 +590,10 @@ Follow the below steps to connect to the PayPal API.
 1. Go to your <a href="https://developer.paypal.com/developer/applications/" target="_blank">PayPal REST API</a> application settings.
 1. Select either **Sandbox** or **Live** and click the **Create App** button.
 1. Enter a **App Name** and select **Merchant** for the **App Type**.
+1. In your app's settings, add the value from the **Redirect URI** field in Social Login as an allowed redirect or callback URL.
 1. Copy the **Client ID** from PayPal and paste in the **Client ID** field in Social Login.
 1. Copy the **Secret** from PayPal and paste in the **Client Secret** field in Social Login.
+1. If you selected **Sandbox**, turn on the **Use Sandbox** setting in Social Login.
 
 
 ## Pinterest
@@ -593,10 +614,12 @@ Follow the below steps to connect to the Pinterest API.
 Follow the below steps to connect to the Pipedrive API.
 
 ### Connect to the Pipedrive API
-1. Go to <a href="https://www.pipedrive.com/" target="_blank">Pipedrive</a> and login to your account.
-1. Click on your profile dropdown on the top-right of the screen, and select **Personal Preferences**.
-1. Click on the **API** tab.
-1. Copy the **Your personal API token** from Pipedrive and paste in the **API Key** field in Social Login.
+1. Go to <a href="https://developers.pipedrive.com/" target="_blank">Pipedrive's Developer Hub</a> and login to your account.
+1. Create an app that uses OAuth.
+1. In the **Callback URL** field, enter the value from the **Redirect URI** field in Social Login.
+1. Save the app.
+1. Copy the **Client ID** from Pipedrive and paste in the **Client ID** field in Social Login.
+1. Copy the **Client Secret** from Pipedrive and paste in the **Client Secret** field in Social Login.
 
 
 ## Reddit
@@ -641,6 +664,8 @@ Follow the below steps to connect to the Salesforce API.
     - Untick **High assurance session required**.
 1. Click the **Save** button.
 
+If you're connecting to a Salesforce sandbox, turn on the **Use Sandbox** setting in Social Login.
+
 If you enable automatic administrator registration, set **Expected Organization ID** to the Salesforce organization that is allowed to create Craft administrators.
 
 
@@ -654,8 +679,10 @@ Shopify is available for connecting to an existing signed-in Craft user. It cann
 1. Navigate to **Apps** in the sidebar.
 1. Click the **Create App** button.
 1. Click the **Create App Manually** button, and give your app a name.
+1. In your app's settings, add the value from the **Redirect URI** field in Social Login as an allowed redirect or callback URL.
 1. Copy the **Client ID** from Shopify and paste in the **Client ID** field in Social Login.
 1. Copy the **Client Secret** from Shopify and paste in the **Client Secret** field in Social Login.
+1. Enter your store's full domain, such as `my-store.myshopify.com`, in the **Shop Subdomain** field in Social Login.
 
 
 ## Slack
@@ -734,6 +761,21 @@ Follow the below steps to connect to the StackExchange API.
 1. Click the **Register Your Application** button.
 1. Copy the **Client ID** from StackExchange and paste in the **Client ID** field in Social Login.
 1. Copy the **Client Secret** from StackExchange and paste in the **Client Secret** field in Social Login.
+1. Copy the **Key** from StackExchange and add it to `config/social-login.php`. StackExchange needs it to look up the user's profile.
+
+```php
+return [
+    'providers' => [
+        'stackExchange' => [
+            'config' => [
+                'key' => '••••••••••••••••••••••••••••',
+            ],
+        ],
+    ],
+];
+```
+
+Social Login uses each person's Stack Overflow account. To use another Stack Exchange site, add its name to the same `config` array, such as `'site' => 'craftcms'`.
 
 
 ## Strava
@@ -754,9 +796,11 @@ Follow the below steps to connect to the Stripe API.
 ### Connect to the Stripe API
 1. Go to your <a href="https://dashboard.stripe.com/account/apikeys" target="_blank">Stripe API Keys</a> page in your Stripe dashboard.
 1. On the top-right of your screen, ensure the **Test Mode** lightswitch is in the **off** position if you wish to use Live details, or **on** if you wish to use Test details.
+1. Go to the **Connect** settings in your Stripe dashboard and find the **OAuth** settings.
+1. Turn on OAuth, and add the value from the **Redirect URI** field in Social Login as a redirect URI.
+1. Copy the **Client ID**, which starts with `ca_`, from Stripe and paste in the **Client ID** field in Social Login.
 1. On the top-right of your screen, click **Developers**.
 1. On the left-hand sidebar, click **API Keys**.
-1. Copy the **Publishable Key** from Stripe and paste in the **Client ID** field in Social Login.
 1. Copy the **Secret Key** from Stripe and paste in the **Client Secret** field in Social Login.
 
 
@@ -939,6 +983,7 @@ Follow the below steps to connect to the Zendesk API.
 1. Click the **Save** button.
 1. Copy the **Unique Identifier** from Zendesk and paste in the **Client ID** field in Social Login.
 1. Copy the **Client Secret** from Zendesk and paste in the **Client Secret** field in Social Login.
+1. Enter your Zendesk **Subdomain** in Social Login, such as `my-company` for `my-company.zendesk.com`.
 
 
 ## Zoho

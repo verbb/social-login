@@ -28,7 +28,7 @@ Please read the above carefully if you wish to enable control panel registration
 ## User Mapping
 You can also populate the new Craft user's details from their social media profile. Commonly, you would pull in the user's first/last name, or even their avatar.
 
-Any User attribute is supported (including downloading a user photo), along with many text-based custom fields.
+You can map the user's username, email, full name, first name, last name and photo, along with many text-based custom fields. Photos are downloaded from the provider.
 
 :::warning
 The bare-minimum mapping required is to map the user **email**. This is because Craft users require an email.
@@ -44,7 +44,7 @@ Social Login uses the provider's permanent account ID after the first successful
 For the first login only, the default matching rule compares a provider-verified email with the Craft user email. You can instead configure the provider's stable ID as the source and a Craft attribute or custom field as the destination. Other provider profile fields cannot automatically select an existing Craft account; the user must sign in locally and use [Connecting](docs:feature-tour/connecting).
 
 ## User Groups
-You can also select any default User Groups newly registered users should be included to. This is in addition to the Craft **Default User Group** user setting.
+You can also select any default User Groups newly registered users should be included to. Social Login only assigns the groups you select here. Craft's **Default User Group** setting applies to Craft's own public registration, so select that group here too if new social users should be in it.
 
 ## Test a New Account
 

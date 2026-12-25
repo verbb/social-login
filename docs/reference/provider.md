@@ -262,5 +262,5 @@ Returns the OAuth version the provider uses, either `1` or `2`.
 
 **Returns:** `mixed`
 
-Returns the decoded response of an authenticated API request to the provider, using the current user’s token. It throws an exception when there’s no stored token.
+Returns the decoded response of an authenticated API request to the provider, using the current user’s token. It throws an exception when there’s no stored token. This works for OAuth 2 providers, so it isn’t available for Twitter.
 :::

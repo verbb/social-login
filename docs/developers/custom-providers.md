@@ -351,7 +351,7 @@ public function isConfigured(): bool
 public function getOAuthProviderConfig(): array
 {
     $config = parent::getOAuthProviderConfig();
-    $config['extraSetting'] = 'someValue';
+    $config['extraSetting'] = $this->getExtraSetting();
 
     return $config;
 }

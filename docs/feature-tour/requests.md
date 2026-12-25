@@ -15,7 +15,7 @@ For example, let's say we want to fetch some Instagram posts from our connected 
         },
     }) %}
 
-    {% for media in mediaItems %}
+    {% for media in mediaItems.data ?? [] %}
         {# ... #}
     {% endfor %}
 {% endif %}
@@ -34,16 +34,20 @@ if ($provider && $provider->isConnected()) {
         ],
     ]);
 
-    foreach ($mediaItems as $media) {
+    foreach ($mediaItems['data'] ?? [] as $media) {
         // ...
     }
 }
 ```
 :::
 
-Here, we first check that we're connected to Instagram (we have a valid OAuth token), and if so, fire a `https://graph.instagram.com/me/media?fields=id,caption&limit=5` API request. With this data, we can then loop over it to output it.
+Here, we first check that we're connected to Instagram (we have a valid OAuth token), and if so, fire a `https://graph.instagram.com/me/media?fields=id,caption&limit=5` API request. The `request()` method returns the provider's whole response. Instagram puts the media items under `data`, so we loop over that to output them.
 
 The possibilities of what you can do will be entirely up to the providers API, but the `request()` method should help make interacting with these APIs easier.
+
+:::warning
+Twitter uses OAuth 1, which `request()` doesn't support, so you can't use it to make requests to Twitter's API.
+:::
 
 Available method parameters are:
 

@@ -22,7 +22,7 @@ The **Microsoft Entra** provider can match an employee signing in for the first 
 
 Enable this only for an organisation whose administrators you trust to grant access to matching Craft accounts. They control member sign-in names and account provisioning. Review who can create or rename members, and avoid reassigning former employees’ addresses while their Craft accounts remain available for initial matching.
 
-1. Open **Social Login → Providers → Microsoft Entra** and configure the app’s client ID and secret. Use an app registration restricted to your organisation’s directory.
+1. Open **Settings → Social Login → Providers → Microsoft Entra** and configure the app’s client ID and secret. Use an app registration restricted to your organisation’s directory.
 1. Set **Tenant** to the directory’s tenant ID (GUID, recommended) or a verified domain such as `example.onmicrosoft.com`. `common`, `organizations`, and `consumers` cannot be used for this option.
 1. Enable **Trust Tenant for Email Matching**.
 1. Enter **Trusted Email Domains**, such as `example.com, example.org`. Each domain must also appear in the tenant’s verified domains. Wildcards are not accepted, and subdomains must be listed separately.

@@ -19,7 +19,7 @@ Follow the below steps to connect to the Twitter API.
 1. Click the **Save** button.
 1. Click the **Keys & Tokens** tab.
 1. Click the **Regenerate** button for the **API Key and Secret**.
-1. Copy the **Access Token** from Twitter and paste in the **Client ID** field in Social Login.
-1. Copy the **Access Token Secret** from Twitter and paste in the **Client Secret** field in Social Login.
+1. Copy the **API Key** from Twitter and paste in the **Client ID** field in Social Login.
+1. Copy the **API Key Secret** from Twitter and paste in the **Client Secret** field in Social Login.
 
 

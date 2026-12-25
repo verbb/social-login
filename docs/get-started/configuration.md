@@ -97,6 +97,14 @@ Whether new users have their profile populated from providers. This can be fine-
 :::
 
 ::: reference
+### `syncProfile`
+
+**Type:** `bool` · **Default:** `false`
+
+Whether existing users have their mapped profile fields updated from the provider each time they log in or connect. This only applies when `populateProfile` is enabled, and replaces any changes made to those fields in Craft.
+:::
+
+::: reference
 ### `providers`
 
 **Type:** `array` · **Default:** `[]`
@@ -185,11 +193,27 @@ return [
                  'customProfileFields' => [
                      'birthday',
                  ],
+
+                 // Facebook only returns the fields you ask for, so request any additional ones here.
+                 // This replaces the default list of fields
+                 'config' => [
+                     'fields' => [
+                         'id',
+                         'name',
+                         'first_name',
+                         'last_name',
+                         'email',
+                         'picture.type(large){url,is_silhouette}',
+                         'birthday',
+                     ],
+                 ],
             ],
         ],
     ],
 ];
 ```
+
+PayPal, Salesforce and FreeAgent also have a `useSandbox` setting, which is `false` by default. Set it to `true` when you're using credentials for a sandbox account.
 
 First-time matching accepts `email` only when the provider confirms ownership of that address. Use `id` for providers where you deliberately map the provider's stable account identifier to a Craft user field. Returning users are identified by the stored provider connection.
 
