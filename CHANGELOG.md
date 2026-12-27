@@ -4,7 +4,7 @@
 
 ### Changed
 - Updated the minimum Auth requirement to `2.2.1`.
-- Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
+- Updated Plugin Kit to 2.6.2 and the frontend build toolchain to Vite 8.4.6.
 
 ### Fixed
 - Fixed a user and photo being left behind when a `beforeRegister` listener stops a registration, or the registration fails, with a photo field mapped.
