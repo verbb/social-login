@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
+
 ### Fixed
 - Fixed a user and photo being left behind when a `beforeRegister` listener stops a registration, or the registration fails, with a photo field mapped.
 - Fixed the StackExchange provider being unable to connect. It also needs your app’s key, which you can set with `config.key` for the provider in `config/social-login.php`.
